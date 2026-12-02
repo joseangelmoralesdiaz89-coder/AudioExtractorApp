@@ -27,7 +27,13 @@ jobs:
         run: yes | sdkmanager --licenses >/dev/null 2>&1 || true
 
       - name: Compilar APK Debug
-        run: gradle assembleDebug --stacktrace
+        run: |
+          set -o pipefail
+          gradle assembleDebug --info 2>&1 | tee /tmp/gradle.log || {
+            echo "=== RESUMEN DE ERRORES ==="
+            grep -i -E "error:|exception|failed|could not|unresolved|unrecognized|not found" /tmp/gradle.log | tail -n 35
+            exit 1
+          }
 
       - name: Subir APK compilada
         uses: actions/upload-artifact@v4
