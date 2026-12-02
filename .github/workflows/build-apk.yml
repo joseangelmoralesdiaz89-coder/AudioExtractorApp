@@ -18,20 +18,15 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Configurar Gradle
-        uses: gradle/actions/setup-gradle@v3
-        with:
-          gradle-version: '8.4'
-
       - name: Aceptar licencias Android SDK
         run: yes | sdkmanager --licenses >/dev/null 2>&1 || true
 
       - name: Compilar APK Debug
         run: |
-          set -o pipefail
-          gradle assembleDebug --info 2>&1 | tee /tmp/gradle.log || {
-            echo "=== RESUMEN DE ERRORES ==="
-            grep -i -E "error:|exception|failed|could not|unresolved|unrecognized|not found" /tmp/gradle.log | tail -n 35
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --stacktrace 2>&1 | tee /tmp/build.log || {
+            echo "=== ERRORES DE GRADLE ==="
+            grep -n -C 2 -i -E "e: |error:|exception|failed to resolve|could not find|unrecognized|aapt|execution failed" /tmp/build.log | tail -n 50
             exit 1
           }
 
